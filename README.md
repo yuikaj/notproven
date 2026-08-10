@@ -130,6 +130,21 @@ on an event-free resample) can name those types via `degenerate_errors=`.
 Anything not named propagates: a bug inside the caller's statistic must not be
 laundered into the interval as a lost resample.
 
+## Back-fill status
+
+| Project | Status | Published values reproduced |
+|---|---|---|
+| `rag-evidence` | done | **197 / 197, exact** |
+| `judge-audit` | not started | — |
+| `prognostic-optimism` | not started | — |
+
+`rag-evidence` now imports this package rather than carrying its own copy, and
+every number it published still comes out identical through the back-filled
+code. Every divergence from the original implementations is listed in
+[CHANGELOG.md](CHANGELOG.md), including the one the back-fill itself caught
+(`crosses_zero` had to become `crosses_reference` — that project references its
+accuracies to chance, so the old name tested 0.5 while claiming to test zero).
+
 ## Still to extract
 
 In the order the survey ranks them, by duplication rather than by elegance:

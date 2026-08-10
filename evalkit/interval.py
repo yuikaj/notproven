@@ -141,10 +141,14 @@ class Interval:
         return v == EXCLUDES
 
     @property
-    def crosses_zero(self) -> bool:
-        """Convenience for the common ``reference == 0`` reading.
+    def crosses_reference(self) -> bool:
+        """The complement of :attr:`excludes_reference`. Raises for the same reason.
 
-        Raises for an unestimated interval, for the same reason.
+        Named for the reference rather than for zero. The first back-fill caught
+        this: ``rag-evidence`` references its accuracies to chance, so a
+        ``crosses_zero`` on that interval would have read "the accuracy might be
+        zero" while actually testing 0.5. An accessor whose name contradicts its
+        argument is worse than no accessor.
         """
         return not self.excludes_reference
 

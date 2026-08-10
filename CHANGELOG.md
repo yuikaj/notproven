@@ -1,0 +1,98 @@
+# Changelog
+
+## Unreleased (0.1.0.dev0)
+
+First extraction. Nothing here is released; the distribution name is not settled
+(see README).
+
+### Added
+
+- `bootstrap()` — percentile interval for an arbitrary statistic under
+  resampling of clusters. The general form: `bootstrap_mean`,
+  `bootstrap_paired_gap` and `bootstrap_difference` are closures over it.
+- `Interval` — point estimate, bounds, confidence level, cluster and
+  observation counts, and a three-state `verdict()`.
+- `compare()` — aligned rendering of named intervals.
+
+### Behaviour that differs from the source implementations
+
+Each of these is a deliberate divergence from at least one of the three
+projects. They are listed because a library extracted from working code has to
+say where it stopped agreeing with it.
+
+**The verdict is three-state, and the boolean accessor raises.**
+Five of the thirteen source call sites exposed `excludes_zero` as a plain
+boolean. A bootstrap can fail to produce an interval at all — kappa is undefined
+on a single-label resample, concordance on an event-free one — and those arrive
+as `nan`. Since `nan > 0` is `False`, the boolean reports an estimate that was
+never computed as "no significant effect", which is also what it reports for a
+genuine null. `verdict()` returns `excludes` / `crosses` / `not estimated`, and
+`excludes_reference` raises rather than answer for the third. `claimable()` is
+the total function for call sites that must serialise something.
+
+**Degenerate resamples: `judge-audit` skips, `prognostic-optimism` redraws, and
+neither is the default.** Both are defensible and they answer different
+questions, so `on_degenerate` takes the choice as an argument.
+
+**`prognostic-optimism`'s unbounded redraw loop is not carried over.**
+`prognostic/protocols.py:191` wraps its redraw in `while True`, waiting for a
+resample containing at least one event. On a cohort with no events that loop
+cannot terminate. Redraws are capped at `max_redraws` and exhausting the cap
+counts the resample as degenerate. A bootstrap that reports it could not
+estimate is strictly better than one that hangs.
+
+**An exception raised inside the statistic is no longer absorbed.**
+Callers wrapping a library that raises instead of returning `nan` (`lifelines`
+divides by zero on an event-free resample) name those types in
+`degenerate_errors`. Anything unnamed propagates. The alternative — catching
+broadly — turns a typo in a column name into a slightly narrower interval.
+
+**A statistic undefined on the full sample short-circuits.**
+No source implementation checked this; they spent all 2000 resamples before
+returning `nan`.
+
+**`n_items` renamed to `n_units`.**
+The field always counted resampled clusters and never observations, and in
+`rag-evidence`'s reports the two differ by the replicate factor: 100 versus 300.
+Published reports are not rewritten — `rag-evidence`'s `02_curve.py` reads both
+spellings, because it merges fresh summaries with anchor summaries loaded from a
+report written before the rename.
+
+**The reference value is carried on the interval.**
+`rag-evidence` had a separate `contains_chance` property hard-wired to 0.5, and
+`judge-audit`'s rubric module had `above_half`. Both are `reference=` now, so
+one verdict rule serves an accuracy against chance, a difference against zero
+and a ratio against one.
+
+### Found while back-filling
+
+**`crosses_zero` → `crosses_reference`.**
+Caught on the first back-fill, before release. `rag-evidence` references its
+accuracies to chance, so `crosses_zero` on one of those intervals would have
+read "the accuracy might be zero" while actually testing 0.5. An accessor whose
+name contradicts its argument is worse than not having it.
+
+**`evalkit` is not declared in `rag-evidence`'s `pyproject.toml`.**
+The name on PyPI belongs to an unrelated project, so declaring the dependency
+would make a clean `pip install` pull down a stranger's package and fail later
+with a confusing import error. It is installed from the sibling checkout via the
+Makefile until the distribution name is settled. This is a concrete cost of
+leaving the name open, and it is the right trade for now — a name pinned before
+the API stops moving is pinned to the wrong thing.
+
+### Back-fill status
+
+| Project | Status | Published values reproduced |
+|---|---|---|
+| `rag-evidence` | done | **197 / 197, exact** |
+| `judge-audit` | not started | — |
+| `prognostic-optimism` | not started | — |
+
+`rag-evidence`'s figure covers every accuracy, overconfidence interval, paired
+gap and derived boolean in `reports/0[1-4]_*.json`, recomputed through the
+back-filled code from the raw per-question records. No model calls, no re-run.
+
+The rule these numbers enforce: a digit that moves is a finding. One of the two
+implementations would be wrong, and which one has to be established and written
+down before either changes. Aligning the new code to the old until the diff
+disappears discards the only signal this check exists to raise.

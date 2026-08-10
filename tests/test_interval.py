@@ -52,7 +52,7 @@ def test_asking_for_a_boolean_on_a_missing_interval_raises():
     with pytest.raises(ValueError, match="not a null result"):
         iv.excludes_reference
     with pytest.raises(ValueError):
-        iv.crosses_zero
+        iv.crosses_reference
 
 
 def test_claimable_is_total_and_false_for_both_failures():

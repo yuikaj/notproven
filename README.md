@@ -9,10 +9,29 @@ interval permits you to claim, and a record of spend that survives a cached
 re-run. None of them knew about the others. That is the argument for this
 package: the need was discovered three times before it was factored out once.
 
-**Status: early.** The bootstrap layer is done and tested. The remaining pieces
-are listed below, and none of the three projects has been back-filled yet, which
-is the step that will actually validate the API. Treat the interface as unstable
-until that happens.
+**Status: early.** The bootstrap layer is done, tested, and verified against one
+of the three projects' published results. The remaining pieces are listed below.
+Treat the interface as unstable until all three are back-filled.
+
+## Does it reproduce?
+
+Every interval `rag-evidence` published — 22 of them, 110 individual values —
+recomputed with this package, **exact to the last digit**:
+
+```
+compared 110 published values across 22 intervals
+every published value reproduces exactly
+```
+
+The reports carry their raw per-question records, so the check reads them
+directly: no model calls, no re-run, no cache. It runs as part of the suite
+(`pytest -m backfill`) and skips when the sibling repository is not checked out.
+
+This is the acceptance test the package is judged by, and the rule around it
+matters more than the result: a digit that moves is a **finding**. It means one
+of the two implementations is wrong, and which one has to be established and
+written down before either changes. Aligning the new code to the old until the
+diff disappears would discard the one signal this test exists to raise.
 
 ## What the survey found
 

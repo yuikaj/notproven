@@ -40,3 +40,6 @@ include = ["evalkit*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+markers = [
+    "backfill: recomputes a sibling project's published numbers; needs it checked out",
+]

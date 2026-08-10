@@ -69,6 +69,7 @@ def bootstrap(
     max_redraws: int = 20,
     obs_count: Optional[Callable] = None,
     degenerate_errors: Tuple[type, ...] = (),
+    rng: Optional["np.random.Generator"] = None,
 ) -> Interval:
     """Percentile interval for ``statistic`` under resampling of ``units``.
 
@@ -86,6 +87,13 @@ def bootstrap(
     ``obs_count`` maps a unit to how many observations it holds, for reporting
     only. Without it each unit counts as one, which is right when the unit *is*
     the observation.
+
+    ``rng`` accepts an existing generator instead of seeding a fresh one, for
+    callers that bootstrap several quantities off one continuing stream. That is
+    not the same experiment as seeding each separately -- the intervals are
+    drawn from different parts of the stream rather than from the same draws --
+    and code doing it deliberately has to be able to keep doing it. ``seed`` is
+    ignored when ``rng`` is given.
     """
     if on_degenerate not in (SKIP, REDRAW):
         raise ValueError(f"on_degenerate must be {SKIP!r} or {REDRAW!r}")
@@ -118,7 +126,8 @@ def bootstrap(
             n_units=n_units, n_obs=n_obs, n_boot=n_boot,
         )
 
-    rng = np.random.default_rng(seed)
+    if rng is None:
+        rng = np.random.default_rng(seed)
     attempts = max_redraws + 1 if on_degenerate == REDRAW else 1
     values = []
     for _ in range(n_boot):

@@ -27,8 +27,11 @@ compared 197 published values through the back-filled code
 every published value reproduces exactly
 ```
 
-**`judge-audit`** — the kappa gap and its cluster bootstrap, all 9 published
-fields including `n_valid_boot` and the degeneracy flag, exact.
+**`judge-audit`** — 89 published values across three modules, exact: the kappa
+gap with its degeneracy accounting, the order-instability and slot-preference
+intervals, and the rubric sensitivity arms with their positive control. The
+rubric check replays judgments from the on-disk cache and probes it first,
+skipping rather than risk paying for a fresh model call.
 
 Both checks read raw records straight out of `reports/*.json`: no model calls,
 no re-run, no cache. `rag-evidence`'s runs as part of the suite (`pytest -m
@@ -154,7 +157,7 @@ laundered into the interval as a lost resample.
 | Project | Status | Published values reproduced |
 |---|---|---|
 | `rag-evidence` | done | **197 / 197, exact** |
-| `judge-audit` | `agreement.py` done, 15 sites remain | **9 / 9, exact** |
+| `judge-audit` | `agreement`, `position`, `rubric` done; 9 sites remain | **89 / 89, exact** |
 | `prognostic-optimism` | not started | — |
 
 `judge-audit`'s `bootstrap_gap` was taken first on purpose: it is the hardest of

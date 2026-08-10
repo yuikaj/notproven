@@ -75,6 +75,30 @@ def test_seed_reproduces_the_interval():
     assert (a.ci_low, a.ci_high) != (c.ci_low, c.ci_high)
 
 
+def test_a_supplied_generator_continues_rather_than_restarts():
+    """Several quantities bootstrapped off one continuing stream.
+
+    judge-audit's rubric module shares a single generator across five per-rubric
+    shares, so the second share draws from where the first stopped. Re-seeding
+    each one would be a different experiment, and would silently change numbers
+    that have been published.
+    """
+    recs = clustered_records(n_units=30)
+    shared = np.random.default_rng(5)
+    first = bootstrap_mean(recs, key="correct", rng=shared)
+    second = bootstrap_mean(recs, key="correct", rng=shared)
+
+    reseeded_a = bootstrap_mean(recs, key="correct", seed=5)
+    reseeded_b = bootstrap_mean(recs, key="correct", seed=5)
+
+    # Same data both times, so re-seeding gives the identical interval twice.
+    assert (reseeded_a.ci_low, reseeded_a.ci_high) == (reseeded_b.ci_low, reseeded_b.ci_high)
+    # The shared stream does not: the first matches the re-seeded run, the
+    # second is drawn from later in the same stream.
+    assert (first.ci_low, first.ci_high) == (reseeded_a.ci_low, reseeded_a.ci_high)
+    assert (second.ci_low, second.ci_high) != (first.ci_low, first.ci_high)
+
+
 def test_confidence_level_actually_changes_the_interval():
     """Four call sites hard-coded 2.5/97.5; a `ci` argument that is ignored is
     worse than none, because the reported level would then be a lie."""

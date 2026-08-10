@@ -21,7 +21,8 @@ projects. They are listed because a library extracted from working code has to
 say where it stopped agreeing with it.
 
 **The verdict is three-state, and the boolean accessor raises.**
-Several of the source call sites exposed `excludes_zero` as a plain boolean. A bootstrap can fail to produce an interval at all — kappa is undefined
+Several of the source call sites exposed `excludes_zero` as a plain boolean. A
+bootstrap can fail to produce an interval at all — kappa is undefined
 on a single-label resample, concordance on an event-free one — and those arrive
 as `nan`. Since `nan > 0` is `False`, the boolean reports an estimate that was
 never computed as "no significant effect", which is also what it reports for a
@@ -85,6 +86,14 @@ full sample and undefined on every resample; the first implementation threw the
 point estimate away along with the bounds. It is kept now, and `format()` prints
 `0.420 [not estimated]`. `verdict()` still refuses to let it read as a result.
 
+**`bootstrap(rng=...)` accepts an existing generator.**
+Found back-filling `judge-audit`'s rubric module, which bootstraps five
+per-rubric shares off a single generator defined outside the closure: each share
+is drawn from where the previous one stopped. Seeding a fresh generator per call
+is a different experiment -- the five intervals come from the same draws rather
+than from successive ones -- and would have moved all five published numbers at
+once. `seed` is ignored when `rng` is given.
+
 **The survey undercounted itself.**
 The first pass grepped for function definitions and found thirteen bootstrap
 implementations. Recounting by sites that produce a pair of CI endpoints gives
@@ -98,7 +107,7 @@ interval. Corrected in the README.
 | Project | Status | Published values reproduced |
 |---|---|---|
 | `rag-evidence` | done | **197 / 197, exact** |
-| `judge-audit` | `agreement.py` done, 15 sites remain | **9 / 9, exact** |
+| `judge-audit` | `agreement`, `position`, `rubric` done; 9 sites remain | **89 / 89, exact** |
 | `prognostic-optimism` | not started | — |
 
 `judge-audit`'s `bootstrap_gap` was taken first because it is the hardest site

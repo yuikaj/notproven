@@ -130,8 +130,11 @@ def bootstrap(
                 break
 
     if not values:
+        # The estimate exists; only the interval failed. Keep it -- a point
+        # without bounds is still worth reporting, and `verdict()` already
+        # refuses to let it be read as a result.
         return Interval.unestimated(
-            reference=reference, ci_level=ci,
+            reference=reference, ci_level=ci, point=point,
             n_units=n_units, n_obs=n_obs, n_boot=n_boot,
         )
 

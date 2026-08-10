@@ -81,16 +81,23 @@ class Interval:
         n_units: int = 0,
         n_obs: int = 0,
         n_boot: int = 0,
+        point: float = float("nan"),
     ) -> "Interval":
         """An interval that could not be computed. Carries the counts anyway.
 
         The counts are the diagnosis: zero units means nothing was supplied,
         zero valid resamples out of two thousand means the statistic was
         undefined on the data that was.
+
+        ``point`` is kept when the estimate itself exists and only the interval
+        failed -- the statistic was computable on the full sample but not on the
+        resamples. Discarding it there would be a second loss on top of the
+        interval, and the value is still worth reporting as long as it is
+        reported without bounds.
         """
         nan = float("nan")
         return cls(
-            point=nan, ci_low=nan, ci_high=nan, ci_level=ci_level,
+            point=point, ci_low=nan, ci_high=nan, ci_level=ci_level,
             n_units=n_units, n_obs=n_obs, n_boot=n_boot, n_valid_boot=0,
             reference=reference,
         )

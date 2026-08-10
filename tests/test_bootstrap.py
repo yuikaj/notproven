@@ -158,6 +158,27 @@ def test_redraw_recovers_an_occasionally_undefined_statistic():
     assert iv.estimated
 
 
+def test_a_point_estimate_survives_when_only_the_interval_fails():
+    """Computable on the full sample, undefined on every resample.
+
+    judge-audit's published report carries exactly this shape of field: the
+    kappa gap alongside a possibly-degenerate interval. Discarding the point
+    estimate would be a second loss on top of the interval, and the verdict
+    already refuses to let an unbounded estimate read as a result.
+    """
+    state = {"n": 0}
+
+    def only_the_full_sample(sample):
+        state["n"] += 1
+        return 0.42 if state["n"] == 1 else float("nan")
+
+    iv = bootstrap(list(range(10)), only_the_full_sample, n_boot=50)
+    assert iv.point == 0.42
+    assert iv.n_valid_boot == 0
+    assert iv.verdict() == NOT_ESTIMATED
+    assert iv.format() == "0.420 [not estimated]"
+
+
 def test_redraw_terminates_when_the_statistic_can_never_be_computed():
     """prognostic-optimism wraps this in `while True`. On a cohort with no
     events that loop cannot terminate, and a bootstrap that hangs is worse than

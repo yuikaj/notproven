@@ -21,8 +21,7 @@ projects. They are listed because a library extracted from working code has to
 say where it stopped agreeing with it.
 
 **The verdict is three-state, and the boolean accessor raises.**
-Five of the thirteen source call sites exposed `excludes_zero` as a plain
-boolean. A bootstrap can fail to produce an interval at all — kappa is undefined
+Several of the source call sites exposed `excludes_zero` as a plain boolean. A bootstrap can fail to produce an interval at all — kappa is undefined
 on a single-label resample, concordance on an event-free one — and those arrive
 as `nan`. Since `nan > 0` is `False`, the boolean reports an estimate that was
 never computed as "no significant effect", which is also what it reports for a
@@ -80,13 +79,33 @@ Makefile until the distribution name is settled. This is a concrete cost of
 leaving the name open, and it is the right trade for now — a name pinned before
 the API stops moving is pinned to the wrong thing.
 
+**A point estimate survives when only the interval fails.**
+Found while back-filling `judge-audit`. A statistic can be computable on the
+full sample and undefined on every resample; the first implementation threw the
+point estimate away along with the bounds. It is kept now, and `format()` prints
+`0.420 [not estimated]`. `verdict()` still refuses to let it read as a result.
+
+**The survey undercounted itself.**
+The first pass grepped for function definitions and found thirteen bootstrap
+implementations. Recounting by sites that produce a pair of CI endpoints gives
+about twenty-seven — `judge-audit` alone has sixteen, not seven. Its
+`position.py` and `selfpref.py` name their bootstraps after what they measure
+rather than after the method, and several functions compute more than one
+interval. Corrected in the README.
+
 ### Back-fill status
 
 | Project | Status | Published values reproduced |
 |---|---|---|
 | `rag-evidence` | done | **197 / 197, exact** |
-| `judge-audit` | not started | — |
+| `judge-audit` | `agreement.py` done, 15 sites remain | **9 / 9, exact** |
 | `prognostic-optimism` | not started | — |
+
+`judge-audit`'s `bootstrap_gap` was taken first because it is the hardest site
+of the twenty-seven: it resamples DataFrame groups rather than records,
+recomputes Cohen's kappa rather than a mean, and carries its own degeneracy
+handling. It reproduces exactly, including `n_valid_boot` and the degeneracy
+flag, which is what settled the shape of the general `bootstrap()` API.
 
 `rag-evidence`'s figure covers every accuracy, overconfidence interval, paired
 gap and derived boolean in `reports/0[1-4]_*.json`, recomputed through the

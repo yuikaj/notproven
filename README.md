@@ -9,29 +9,36 @@ interval permits you to claim, and a record of spend that survives a cached
 re-run. None of them knew about the others. That is the argument for this
 package: the need was discovered three times before it was factored out once.
 
-**Status: early.** The bootstrap layer is done, tested, and verified against one
-of the three projects' published results. The remaining pieces are listed below.
-Treat the interface as unstable until all three are back-filled.
+**Status: early.** The bootstrap layer is done and tested, and verified against
+published results from two of the three projects. The remaining pieces are
+listed below. Treat the interface as unstable until all three are back-filled.
 
 ## Does it reproduce?
 
-Every interval `rag-evidence` published — 22 of them, 110 individual values —
-recomputed with this package, **exact to the last digit**:
+This is the acceptance test the package is judged by. Extracted code is only
+correct if the projects it came from still produce the numbers they published,
+to the last digit.
+
+**`rag-evidence`** — every interval it published, 22 of them, 110 individual
+values, recomputed through the back-filled code:
 
 ```
-compared 110 published values across 22 intervals
+compared 197 published values through the back-filled code
 every published value reproduces exactly
 ```
 
-The reports carry their raw per-question records, so the check reads them
-directly: no model calls, no re-run, no cache. It runs as part of the suite
-(`pytest -m backfill`) and skips when the sibling repository is not checked out.
+**`judge-audit`** — the kappa gap and its cluster bootstrap, all 9 published
+fields including `n_valid_boot` and the degeneracy flag, exact.
 
-This is the acceptance test the package is judged by, and the rule around it
-matters more than the result: a digit that moves is a **finding**. It means one
-of the two implementations is wrong, and which one has to be established and
-written down before either changes. Aligning the new code to the old until the
-diff disappears would discard the one signal this test exists to raise.
+Both checks read raw records straight out of `reports/*.json`: no model calls,
+no re-run, no cache. `rag-evidence`'s runs as part of the suite (`pytest -m
+backfill`) and skips when the sibling repository is not checked out.
+
+The rule around these matters more than the result: a digit that moves is a
+**finding**. It means one of the two implementations is wrong, and which one has
+to be established and written down before either changes. Aligning the new code
+to the old until the diff disappears would discard the one signal this test
+exists to raise.
 
 ## What the survey found
 
@@ -40,20 +47,32 @@ new code:
 
 | Piece | Written | Where |
 |---|---|---|
-| Clustered bootstrap | **13 times** across 5 repos | `judge-audit` (7), `rag-evidence` (3), `prognostic-optimism` (1), `scrna-agent` (1), `movielens-ranker` (1) |
+| Clustered bootstrap | **~27 times** across 5 repos | `judge-audit` (16), `prognostic-optimism` (6), `rag-evidence` (3), `scrna-agent` (1), `movielens-ranker` (1) |
 | Spend ledger | 3 times | `rag-evidence` (append-only), `judge-audit` (overwritable, and it lost its running total to exactly that), `scrna-agent` |
 | Noise-floor measurement | 3 times, three shapes | `judge-audit` ×2, `rag-evidence` |
 | Number provenance audit | once | `rag-evidence` |
 | Self-filling checklist | once | `prognostic-optimism` |
 
-The thirteen bootstraps returned the point estimate under six different field
-names — `point`, `mean`, `kappa_gap`, `excess`, `overconfidence`, `share`. Four
-of them hard-coded the 2.5 and 97.5 percentiles, so the confidence level was not
-recoverable from the result. Five reported whether the interval excluded zero
-and eight did not.
+They returned the point estimate under at least eleven different field names —
+`point`, `mean`, `kappa_gap`, `excess`, `excess_from_order`, `share`, `shift`,
+`difference`, `accuracy`, `family_gap`, `general_minus_biomedical`. Several
+hard-coded the 2.5 and 97.5 percentiles, so the confidence level was not
+recoverable from the result at all. Some reported whether the interval excluded
+zero and most did not.
 
-That inconsistency is not a tidiness complaint. It is the reason the `Interval`
-type below carries a verdict instead of leaving each caller to re-derive one.
+The first pass at this survey counted thirteen, by grepping for function
+definitions. That undercounted by half: `position.py` and `selfpref.py` name
+their bootstraps after what they measure rather than after the method, and
+several functions compute more than one interval. Recounting by *sites that
+produce a pair of CI endpoints* gives the numbers above. The survey being wrong
+in that direction is itself the argument — duplication that is hard to count is
+duplication nobody was tracking.
+
+The inconsistency is not a tidiness complaint. Eleven names for one quantity is
+eleven chances for a report to be assembled from the wrong field, and a
+confidence level that cannot be recovered from a result is a number nobody can
+check. It is the reason the `Interval` type below carries its level, its
+reference and its verdict rather than leaving each caller to re-derive them.
 
 ## The one opinion this package holds
 
@@ -135,8 +154,14 @@ laundered into the interval as a lost resample.
 | Project | Status | Published values reproduced |
 |---|---|---|
 | `rag-evidence` | done | **197 / 197, exact** |
-| `judge-audit` | not started | — |
+| `judge-audit` | `agreement.py` done, 15 sites remain | **9 / 9, exact** |
 | `prognostic-optimism` | not started | — |
+
+`judge-audit`'s `bootstrap_gap` was taken first on purpose: it is the hardest of
+the ~27 sites. It resamples DataFrame groups rather than records, recomputes
+Cohen's kappa rather than a mean, and carries its own degeneracy handling
+because kappa is undefined on a single-label resample. It reproduces exactly,
+which is what settled the shape of the general `bootstrap()` API.
 
 `rag-evidence` now imports this package rather than carrying its own copy, and
 every number it published still comes out identical through the back-filled

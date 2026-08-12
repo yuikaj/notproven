@@ -94,6 +94,22 @@ is a different experiment -- the five intervals come from the same draws rather
 than from successive ones -- and would have moved all five published numbers at
 once. `seed` is ignored when `rng` is given.
 
+**The redraw cap is confirmed inert on the data it was written for.**
+`prognostic-optimism`'s external validation draws 12000 bootstrap samples across
+six models and two cohorts, and not one of them exhausted its redraws: every
+`n_boot` came back at the full 1000. So capping the loop changed nothing about
+the published numbers and only removed the case where it cannot terminate. The
+back-fill test asserts the count rather than assuming it, because a cohort
+event-poor enough to run out of redraws would silently build its interval from
+fewer draws than the report claims.
+
+Getting there needed one care point. The original redraws on
+`event[idx].sum() == 0`, checked *before* computing concordance, while
+`evalkit` redraws when the statistic comes back undefined. The supplied
+statistic therefore tests that same condition itself and returns `nan`, so the
+redraw fires on identical draws; leaving it to `lifelines` to raise would have
+been a different condition and a different resampling stream.
+
 **The survey undercounted itself.**
 The first pass grepped for function definitions and found thirteen bootstrap
 implementations. Recounting by sites that produce a pair of CI endpoints gives
@@ -108,7 +124,8 @@ interval. Corrected in the README.
 |---|---|---|
 | `rag-evidence` | done | **197 / 197, exact** |
 | `judge-audit` | `agreement`, `position`, `rubric` done; 9 sites remain | **89 / 89, exact** |
-| `prognostic-optimism` | not started | — |
+| `prognostic-optimism` | `protocols` done; 5 sites remain | **72 / 72, exact** |
+| **total** | | **358 / 358** |
 
 `judge-audit`'s `bootstrap_gap` was taken first because it is the hardest site
 of the twenty-seven: it resamples DataFrame groups rather than records,

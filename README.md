@@ -158,7 +158,13 @@ laundered into the interval as a lost resample.
 |---|---|---|
 | `rag-evidence` | done | **197 / 197, exact** |
 | `judge-audit` | `agreement`, `position`, `rubric` done; 9 sites remain | **89 / 89, exact** |
-| `prognostic-optimism` | not started | — |
+| `prognostic-optimism` | `protocols` done; 5 sites remain | **72 / 72, exact** |
+| **total** | | **358 / 358** |
+
+Every branch of the library now has a real user. `prognostic-optimism` is the
+one that exercises `on_degenerate="redraw"`, and it runs on Python 3.9 while the
+other two run on 3.13, so the support floor is exercised by an actual consumer
+rather than only by the matrix.
 
 `judge-audit`'s `bootstrap_gap` was taken first on purpose: it is the hardest of
 the ~27 sites. It resamples DataFrame groups rather than records, recomputes

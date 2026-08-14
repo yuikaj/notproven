@@ -188,6 +188,42 @@ total; omitting them would have hidden that the total is incomplete. An estimate
 without a note is refused outright, because a reconstruction nobody can retrace
 is not evidence.
 
+## What the provenance audit found when it was pointed at all three
+
+Write-up tables are typed by hand from the reports. That is fine until a result
+changes: an experiment is re-run, one number is updated, a second number derived
+from it is not, and nothing errors — the stale figure is the right shape, sits
+in the right column, and is wrong. `rag-evidence` built this check after losing
+a `+0.735` that should have been `+0.713`.
+
+Extracting it made it cheap to run on the two projects that never had it. 589
+figures across six documents:
+
+| Project | Figures | Untraceable |
+|---|---|---|
+| `rag-evidence` | 199 | 0 |
+| `judge-audit` | 271 | 1 |
+| `prognostic-optimism` | 119 | 4 |
+
+**No wrong numbers.** All five were checked by hand and all five are correct.
+What they are is *unsourced*, and in two different ways worth telling apart.
+
+`judge-audit`'s is a superseded value, quoted deliberately: "−0.034 became
+−0.033". The current figure is in the reports; the older one is the point of the
+sentence. That belongs on the allowlist, with the reason written down.
+
+`prognostic-optimism`'s four are **hand-computed differences** between two
+reported values — "going from 10 genes to 100 adds 0.103". Correct today, and
+nothing would have noticed if a re-run had moved the values underneath them. So
+rather than allowlisting them as exceptions, that project's test now recomputes
+the arithmetic from the reports. Four hand-derived figures became four checked
+ones.
+
+Writing one of those assertions the strong way also surfaced something the prose
+had blurred: the site-stratified cost is 0.0036, 0.0031 and 0.0032 across the
+three signature sizes, so the quoted `0.003` is one of the three rather than all
+of them.
+
 ## Back-fill status
 
 | Project | Status | Published values reproduced |
@@ -223,7 +259,7 @@ In the order the survey ranks them, by duplication rather than by elegance:
 - [x] Append-only spend ledger
 - [ ] Noise-floor measurement
 - [ ] Effect-size reporting across a set of conditions
-- [ ] Number provenance audit
+- [x] Number provenance audit
 - [ ] Self-filling checklist engine
 
 Then the part that matters more than any of them: back-filling all three

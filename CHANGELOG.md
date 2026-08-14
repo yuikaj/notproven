@@ -18,6 +18,10 @@ First extraction. Nothing here is released; the distribution name is not settled
   and the amount is gone). `total()` reports them separately and flags a total
   containing unrecoverable runs as a lower bound. Also `by_experiment()`,
   `read()` and `format_total()`.
+- `provenance.audit()` — checks that every figure in a write-up appears in a
+  result file. Bulk per-item arrays are excluded by size rather than by a
+  hand-maintained key list, and `Audit` reports which ones it excluded: a check
+  that quietly narrows what it examines reads exactly like one that passed.
 
 ### Behaviour that differs from the source implementations
 

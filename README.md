@@ -152,6 +152,42 @@ on an event-free resample) can name those types via `degenerate_errors=`.
 Anything not named propagates: a bug inside the caller's statistic must not be
 laundered into the interval as a lost resample.
 
+## The ledger, and the three states of a spend record
+
+The second piece, and it has the same shape as the first: a record with two
+states where it needs three.
+
+The failure it prevents leaves no trace. Each report stores the cost of the run
+that wrote it, correct exactly once — re-run the experiment, every answer comes
+from cache, the run costs nothing, and the field is overwritten with `0.0`. The
+individual answers were never priced, so the real figure is gone. Nothing
+errors. The results file simply says the experiment was free.
+
+`judge-audit` lost three runs that way, 2150 calls. `rag-evidence` lost two more
+before it started appending, and reconstructed them from a neighbouring run's
+per-call rate. So a spend record has three honest states:
+
+| state | means |
+|---|---|
+| measured | someone observed this number |
+| `estimated=True` | reconstructed, with a note saying how |
+| `unrecoverable=True` | the run happened and cost something; the amount is gone |
+
+`total()` keeps them apart. Merging estimates into the headline reports a figure
+nobody observed — `rag-evidence`'s ledger is `$13.17` of which `$6.20`, 47%, is
+reconstruction. And where runs are unrecoverable the headline is a **lower
+bound**, which `format_total` says out loud:
+
+```
+at least $20.04 recorded across 7 runs; 3 run(s) totalling 2150 calls have no
+recoverable price
+```
+
+Recording those three as `0.0` would have been a false number that lowers the
+total; omitting them would have hidden that the total is incomplete. An estimate
+without a note is refused outright, because a reconstruction nobody can retrace
+is not evidence.
+
 ## Back-fill status
 
 | Project | Status | Published values reproduced |
@@ -184,7 +220,7 @@ accuracies to chance, so the old name tested 0.5 while claiming to test zero).
 In the order the survey ranks them, by duplication rather than by elegance:
 
 - [x] Clustered bootstrap and the `Interval` verdict
-- [ ] Append-only spend ledger
+- [x] Append-only spend ledger
 - [ ] Noise-floor measurement
 - [ ] Effect-size reporting across a set of conditions
 - [ ] Number provenance audit

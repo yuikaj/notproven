@@ -13,6 +13,11 @@ First extraction. Nothing here is released; the distribution name is not settled
 - `Interval` — point estimate, bounds, confidence level, cluster and
   observation counts, and a three-state `verdict()`.
 - `compare()` — aligned rendering of named intervals.
+- `ledger` — append-only spend record with three states: measured, `estimated`
+  (reconstructed, note required), and `unrecoverable` (the run cost something
+  and the amount is gone). `total()` reports them separately and flags a total
+  containing unrecoverable runs as a lower bound. Also `by_experiment()`,
+  `read()` and `format_total()`.
 
 ### Behaviour that differs from the source implementations
 
@@ -109,6 +114,23 @@ Getting there needed one care point. The original redraws on
 statistic therefore tests that same condition itself and returns `nan`, so the
 redraw fires on identical draws; leaving it to `lifelines` to raise would have
 been a different condition and a different resampling stream.
+
+**The ledger needed a third state, and `rag-evidence`'s `estimated` flag was
+not enough on its own.**
+Merging reconstructions into the headline total reports a figure nobody
+observed: `rag-evidence`'s own ledger is $13.17 of which $6.20, 47%, is
+reconstruction, and the old `total()` returned the one number. Estimates are
+summed separately now, and an estimate without a note explaining the
+reconstruction is refused.
+
+`judge-audit` then needed a state neither project had. Three of its runs -- 2150
+judgments -- had their prices overwritten by cached re-runs, and unlike
+`rag-evidence` there is no same-experiment rate left to rebuild from: the two
+surviving Haiku rates differ by 45% ($0.0057 and $0.0040 per call), so any
+figure derived from them would be indefensible. Recording `0.0` would lower the
+total with a false number; omitting the runs would hide that the total is
+incomplete. `unrecoverable=True` records that the run happened, keeps its call
+counts, carries no price, and makes the total report itself as a lower bound.
 
 **The survey undercounted itself.**
 The first pass grepped for function definitions and found thirteen bootstrap

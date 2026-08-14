@@ -14,7 +14,7 @@ ones. Everything here is used by at least one of those projects. Nothing here is
 general for its own sake.
 """
 
-from . import ledger, provenance
+from . import checklist, ledger, provenance
 from .bootstrap import (
     REDRAW,
     SKIP,
@@ -35,6 +35,7 @@ from .interval import (
 __version__ = "0.1.0.dev0"
 
 __all__ = [
+    "checklist",
     "ledger",
     "provenance",
     "Interval",

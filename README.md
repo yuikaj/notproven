@@ -188,6 +188,28 @@ total; omitting them would have hidden that the total is incomplete. An estimate
 without a note is refused outright, because a reconstruction nobody can retrace
 is not evidence.
 
+## One rule, two modules
+
+The checklist engine and the interval verdict are the same idea applied twice,
+which is the clearest sign the extraction found something real rather than
+merely deduplicating code.
+
+| | absence of evidence arrives as | and is reported as |
+|---|---|---|
+| `Interval` | a bootstrap that could not be estimated | `not estimated`, and the boolean accessor **raises** |
+| `Checklist` | an item whose evidence was not supplied | `not assessable`, and it is **never** a pass |
+
+Both refuse the same failure: a gap in the evidence presenting itself as a
+negative result. A checklist that reads "we did not measure this" as "this is
+fine" launders the omission into a tick; an interval that returns `False` for
+"could not be computed" launders it into a null result. Neither is allowed here.
+
+The engine also separates a gap from a misconfiguration. An item requiring a
+field the evidence does not define at all raises, rather than reporting `not
+assessable` forever — a typo in a field name would otherwise be
+indistinguishable from an honest "we did not measure that", and it would keep
+looking like one no matter what anyone supplied.
+
 ## What the provenance audit found when it was pointed at all three
 
 Write-up tables are typed by hand from the reports. That is fine until a result
@@ -260,7 +282,7 @@ In the order the survey ranks them, by duplication rather than by elegance:
 - [ ] Noise-floor measurement
 - [ ] Effect-size reporting across a set of conditions
 - [x] Number provenance audit
-- [ ] Self-filling checklist engine
+- [x] Self-filling checklist engine
 
 Then the part that matters more than any of them: back-filling all three
 projects and confirming every published number reproduces to the last digit.

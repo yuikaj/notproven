@@ -22,6 +22,10 @@ First extraction. Nothing here is released; the distribution name is not settled
   result file. Bulk per-item arrays are excluded by size rather than by a
   hand-maintained key list, and `Audit` reports which ones it excluded: a check
   that quietly narrows what it examines reads exactly like one that passed.
+- `checklist` — items that compute their own verdict from supplied evidence.
+  Three verdicts, and an item whose evidence is missing is never a pass. An item
+  requiring a field the evidence does not define raises instead, because a typo
+  in a field name would otherwise be indistinguishable from an honest gap.
 
 ### Behaviour that differs from the source implementations
 

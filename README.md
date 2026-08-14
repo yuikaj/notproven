@@ -188,6 +188,41 @@ total; omitting them would have hidden that the total is incomplete. An estimate
 without a note is refused outright, because a reconstruction nobody can retrace
 is not evidence.
 
+## The noise floor
+
+Ask a judge the same question twice and it sometimes answers differently. That
+rate is the floor, and every other comparison has to be read against it: an
+experiment that moves disagreement from 14% to 17% has found a 3% effect, not a
+17% one. Reporting the raw rate as the effect is the most common way these
+measurements get overstated, and it happens because the floor usually is not
+measured at all.
+
+Four sites in `judge-audit` computed it, differing only in how observations are
+grouped — repeats of one prompt versus the opposite presentation order; repeats
+under one rubric versus two rubrics that ask the same thing in different words,
+or opposite things; annotators who saw the same order versus opposite ones. In
+all four, *within* a group is the floor and *between* groups is the floor plus
+whatever the manipulation did.
+
+```python
+floor  = within_rate(groups.values())        # repeats of identical conditions
+effect = between_rate(same_order, flipped)   # floor + whatever changed
+excess(effect, floor)                        # nan if either is unmeasured
+```
+
+Two rules are enforced rather than left to the caller. Unparseable answers are
+dropped and counted, because a reply that failed to parse is a measurement
+failure and not a changed opinion — and `n_dropped` keeps a condition that lost
+its answers from looking like one that disagreed a lot. And a rate over zero
+pairs is `nan`, never `0.0`: an item with one usable answer supports no
+comparison, and a zero there would enter a mean as perfect agreement.
+
+**What was deliberately not built.** The original plan for this module included
+a helper that calls something N times to measure its floor. All four real sites
+compute the rate from data that already exists, so that helper would have been
+built for a caller who does not exist yet. It is the kind of generality this
+package is specifically trying not to accumulate.
+
 ## One rule, two modules
 
 The checklist engine and the interval verdict are the same idea applied twice,
@@ -279,8 +314,8 @@ In the order the survey ranks them, by duplication rather than by elegance:
 
 - [x] Clustered bootstrap and the `Interval` verdict
 - [x] Append-only spend ledger
-- [ ] Noise-floor measurement
-- [ ] Effect-size reporting across a set of conditions
+- [x] Noise-floor measurement
+- [x] Effect-size reporting across a set of conditions (`Interval`, `compare`)
 - [x] Number provenance audit
 - [x] Self-filling checklist engine
 

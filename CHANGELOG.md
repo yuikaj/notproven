@@ -26,6 +26,11 @@ First extraction. Nothing here is released; the distribution name is not settled
   Three verdicts, and an item whose evidence is missing is never a pass. An item
   requiring a field the evidence does not define raises instead, because a typo
   in a field name would otherwise be indistinguishable from an honest gap.
+- `disagreement` — noise-floor and cross-condition rates. Unparseable answers
+  are dropped and counted rather than scored as disagreements; a rate over zero
+  pairs is `nan` rather than `0.0`; and `excess()` refuses to subtract a floor
+  that was never measured, since returning the raw rate there is the
+  overstatement the module exists to prevent.
 
 ### Behaviour that differs from the source implementations
 

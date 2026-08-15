@@ -258,6 +258,92 @@ def bootstrap_paired_gap(
     )
 
 
+def bootstrap_independent_gap(
+    left: Sequence,
+    right: Sequence,
+    key: Optional[str] = None,
+    reduce: Optional[Callable[[list], float]] = None,
+    **kw,
+) -> Interval:
+    """Interval for ``left - right`` when the two are measured on *different* units.
+
+    The unpaired counterpart of :func:`bootstrap_paired_gap`, and the choice
+    between them is a modelling decision rather than a convenience. Pair when
+    the two conditions share a unit set by construction -- the same questions
+    answered with and without evidence -- because resampling the pairing once
+    cancels the variance that unit difficulty contributes to both sides. Do
+    *not* pair when the sides are different populations, such as two subject
+    domains with their own questions: there is nothing to line up, and pretending
+    otherwise would compare arbitrary pairings.
+
+    Each side is resampled independently within a single draw, so the interval
+    carries uncertainty from both, which is why it is wider than a paired one on
+    comparable data. ``n_units`` reports the two counts summed; neither side
+    alone describes the comparison.
+
+    ``reduce`` summarises one side's resample. It defaults to the pooled mean;
+    pass ``np.nanmean`` where units can be missing and should be skipped rather
+    than propagate.
+    """
+    left, right = list(left), list(right)
+    summarise = reduce if reduce is not None else (lambda u: pooled_mean(u, key))
+    n_units = len(left) + len(right)
+
+    if not left or not right:
+        return Interval.unestimated(reference=0.0, n_units=n_units, **{
+            k: v for k, v in kw.items() if k in ("ci_level", "n_boot")
+        })
+
+    n_boot = kw.pop("n_boot", 2000)
+    seed = kw.pop("seed", 0)
+    ci = kw.pop("ci", 95.0)
+    rng = kw.pop("rng", None)
+    if kw:
+        raise TypeError(f"unexpected arguments: {sorted(kw)}")
+
+    def gap(l_rows: list, r_rows: list) -> Optional[float]:
+        return _finite(
+            summarise([left[i] for i in l_rows]) - summarise([right[i] for i in r_rows])
+        )
+
+    point = gap(range(len(left)), range(len(right)))
+    if point is None:
+        return Interval.unestimated(
+            reference=0.0, ci_level=ci, n_units=n_units, n_boot=n_boot,
+        )
+
+    if rng is None:
+        rng = np.random.default_rng(seed)
+    values = []
+    for _ in range(n_boot):
+        # Left first, then right, within one draw. The order is part of the
+        # stream: swapping it produces a different, equally valid interval.
+        l_idx = rng.integers(0, len(left), len(left))
+        r_idx = rng.integers(0, len(right), len(right))
+        value = gap(l_idx, r_idx)
+        if value is not None:
+            values.append(value)
+
+    if not values:
+        return Interval.unestimated(
+            reference=0.0, ci_level=ci, point=point, n_units=n_units, n_boot=n_boot,
+        )
+
+    boots = np.asarray(values, dtype=float)
+    tail = (100.0 - ci) / 2.0
+    return Interval(
+        point=point,
+        ci_low=float(np.percentile(boots, tail)),
+        ci_high=float(np.percentile(boots, 100.0 - tail)),
+        ci_level=ci,
+        n_units=n_units,
+        n_obs=n_units,
+        n_boot=n_boot,
+        n_valid_boot=int(boots.size),
+        reference=0.0,
+    )
+
+
 def bootstrap_difference(
     units: Sequence,
     left_key: str,

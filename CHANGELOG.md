@@ -145,22 +145,41 @@ total with a false number; omitting the runs would hide that the total is
 incomplete. `unrecoverable=True` records that the run happened, keeps its call
 counts, carries no price, and makes the total report itself as a lower bound.
 
-**The survey undercounted itself.**
-The first pass grepped for function definitions and found thirteen bootstrap
-implementations. Recounting by sites that produce a pair of CI endpoints gives
-about twenty-seven — `judge-audit` alone has sixteen, not seven. Its
-`position.py` and `selfpref.py` name their bootstraps after what they measure
-rather than after the method, and several functions compute more than one
-interval. Corrected in the README.
+**`bootstrap_independent_gap` — the unpaired counterpart.**
+The last site needed a shape the library did not have. `judge-audit`'s domain
+gap compares two subject domains with their own questions, so there is nothing
+to pair: each side has to be resampled independently within a single draw.
+`bootstrap_paired_gap` would be wrong there, and two separately-drawn intervals
+would be wrong differently. Having both named makes the choice between them
+something someone has to make rather than something that gets defaulted.
+
+**The survey undercounted itself, then overcounted itself.**
+The first pass grepped for function definitions and found thirteen —
+undercounting by half, because `position.py` and `selfpref.py` name their
+bootstraps after what they measure rather than after the method.
+
+Recounting by `np.percentile` calls gave about twenty-seven, which overcounted.
+Five of `prognostic-optimism`'s apparent six take percentiles of twenty-five
+genuinely repeated train/test splits: an empirical distribution measured
+directly, not a resampling approximation of one. Replacing those with a
+bootstrap would have changed what the number means, so they were left alone.
+
+The honest count is sites that resample: twenty-two, twenty of them in the three
+projects that were back-filled. Corrected in the README.
 
 ### Back-fill status
 
 | Project | Status | Published values reproduced |
 |---|---|---|
-| `rag-evidence` | done | **197 / 197, exact** |
-| `judge-audit` | `agreement`, `position`, `rubric` done; 9 sites remain | **89 / 89, exact** |
-| `prognostic-optimism` | `protocols` done; 5 sites remain | **72 / 72, exact** |
-| **total** | | **358 / 358** |
+| `rag-evidence` | 3 / 3 sites | **197 / 197, exact** |
+| `judge-audit` | 16 / 16 sites | **102 / 102, exact** |
+| `prognostic-optimism` | 1 / 1 site | **72 / 72, exact** |
+| **total** | **all 20** | **371 / 371** |
+
+None of the three source projects still contains a second implementation of the
+estimator. The two remaining copies, in `scrna-agent` and `movielens-ranker`,
+were found by the survey but those projects were never in scope for the
+back-fill.
 
 `judge-audit`'s `bootstrap_gap` was taken first because it is the hardest site
 of the twenty-seven: it resamples DataFrame groups rather than records,

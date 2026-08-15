@@ -61,7 +61,7 @@ new code:
 
 | Piece | Written | Where |
 |---|---|---|
-| Clustered bootstrap | **~27 times** across 5 repos | `judge-audit` (16), `prognostic-optimism` (6), `rag-evidence` (3), `scrna-agent` (1), `movielens-ranker` (1) |
+| Clustered bootstrap | **22 times** across 5 repos | `judge-audit` (16), `rag-evidence` (3), `prognostic-optimism` (1), `scrna-agent` (1), `movielens-ranker` (1) |
 | Spend ledger | 3 times | `rag-evidence` (append-only), `judge-audit` (overwritable, and it lost its running total to exactly that), `scrna-agent` |
 | Noise-floor measurement | 3 times, three shapes | `judge-audit` ×2, `rag-evidence` |
 | Number provenance audit | once | `rag-evidence` |
@@ -74,13 +74,23 @@ hard-coded the 2.5 and 97.5 percentiles, so the confidence level was not
 recoverable from the result at all. Some reported whether the interval excluded
 zero and most did not.
 
-The first pass at this survey counted thirteen, by grepping for function
-definitions. That undercounted by half: `position.py` and `selfpref.py` name
-their bootstraps after what they measure rather than after the method, and
-several functions compute more than one interval. Recounting by *sites that
-produce a pair of CI endpoints* gives the numbers above. The survey being wrong
-in that direction is itself the argument — duplication that is hard to count is
-duplication nobody was tracking.
+Counting this took three passes, which is itself part of the argument.
+
+Grepping for function definitions found thirteen. That undercounted by half:
+`position.py` and `selfpref.py` name their bootstraps after what they measure
+rather than after the method, so a grep for "bootstrap" walks past them, and
+several functions compute more than one interval.
+
+Recounting by `np.percentile` calls gave about twenty-seven, which *over*counted.
+Five of `prognostic-optimism`'s six were not bootstraps at all: they take
+percentiles of twenty-five genuinely repeated train/test splits. That is an
+empirical distribution measured directly, not a resampling approximation of one,
+and replacing it with a bootstrap would have changed what the number means. Only
+`bootstrap_c_index` there resamples.
+
+The honest count is sites that **resample** to produce a pair of CI endpoints:
+twenty-two. Duplication that takes three attempts to count is duplication nobody
+was tracking.
 
 The inconsistency is not a tidiness complaint. Eleven names for one quantity is
 eleven chances for a report to be assembled from the wrong field, and a
@@ -320,10 +330,15 @@ of them.
 
 | Project | Status | Published values reproduced |
 |---|---|---|
-| `rag-evidence` | done | **197 / 197, exact** |
-| `judge-audit` | `agreement`, `position`, `rubric` done; 9 sites remain | **89 / 89, exact** |
-| `prognostic-optimism` | `protocols` done; 5 sites remain | **72 / 72, exact** |
-| **total** | | **358 / 358** |
+| `rag-evidence` | 3 / 3 sites | **197 / 197, exact** |
+| `judge-audit` | 16 / 16 sites | **102 / 102, exact** |
+| `prognostic-optimism` | 1 / 1 site | **72 / 72, exact** |
+| **total** | **all 20** | **371 / 371** |
+
+None of the three source projects still contains a second implementation of the
+estimator. The two remaining copies, in `scrna-agent` and `movielens-ranker`,
+were found by the survey but those projects were never in scope for the
+back-fill.
 
 Every branch of the library now has a real user. `prognostic-optimism` is the
 one that exercises `on_degenerate="redraw"`, and it runs on Python 3.9 while the

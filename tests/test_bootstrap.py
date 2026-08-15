@@ -4,11 +4,15 @@ interval rather than an error.
 
 from __future__ import annotations
 
+import math
+import warnings
+
 import numpy as np
 import pytest
 
 from notproven import (
     NOT_ESTIMATED,
+    bootstrap_independent_gap,
     REDRAW,
     SKIP,
     bootstrap,
@@ -311,3 +315,99 @@ def test_bare_numbers_work_without_a_key():
     iv = bootstrap_mean([1.0, 0.0, 1.0, 1.0], key=None, seed=0)
     assert iv.point == pytest.approx(0.75)
     assert iv.n_units == 4
+
+
+# --------------------------------------------------------------------------
+# Unpaired comparisons: two conditions measured on different units.
+# --------------------------------------------------------------------------
+
+
+def test_unpaired_gap_recovers_a_known_difference():
+    left = [1.0] * 40
+    right = [0.5] * 40
+    iv = bootstrap_independent_gap(left, right, n_boot=500, seed=0)
+    assert iv.point == pytest.approx(0.5)
+    assert iv.n_units == 80          # both sides, because neither describes it
+
+
+def test_unpaired_is_wider_than_paired_on_data_that_supports_pairing():
+    """Pairing cancels the variance unit difficulty contributes to both sides.
+
+    Which is exactly why it must not be used when the sides are different
+    populations: there is nothing to cancel and nothing to line up.
+    """
+    rng = np.random.default_rng(0)
+    base = rng.random(60)
+    left = [{"item_id": i, "correct": [float(b + 0.1)]} for i, b in enumerate(base)]
+    right = [{"item_id": i, "correct": [float(b)]} for i, b in enumerate(base)]
+
+    paired = bootstrap_paired_gap(left, right, key="correct", n_boot=500, seed=1)
+    unpaired = bootstrap_independent_gap(
+        [b + 0.1 for b in base], list(base), n_boot=500, seed=1,
+    )
+    assert unpaired.width > paired.width * 5
+
+
+def test_each_side_is_resampled_within_one_draw_not_across_two_runs():
+    """Comparing two separately-drawn intervals is a different, wrong thing.
+
+    Two independent runs would give a gap whose spread comes from combining two
+    marginals; the interval here comes from the distribution of the difference.
+    """
+    rng = np.random.default_rng(3)
+    left, right = list(rng.random(50)), list(rng.random(50))
+
+    iv = bootstrap_independent_gap(left, right, n_boot=800, seed=0)
+    l_only = bootstrap_mean(left, key=None, n_boot=800, seed=0)
+    r_only = bootstrap_mean(right, key=None, n_boot=800, seed=0)
+    naive = (l_only.ci_high - l_only.ci_low) + (r_only.ci_high - r_only.ci_low)
+    assert iv.width < naive
+
+
+def test_a_custom_reduce_handles_units_that_are_missing_entirely():
+    """An item every one of whose replies failed to parse is nan, not zero.
+
+    numpy's nanmean skips those; the default pooled mean would propagate them
+    and lose the whole estimate to one unusable item.
+    """
+    left = [1.0, float("nan"), 1.0, 1.0]
+    right = [0.0, 0.0, float("nan"), 0.0]
+
+    default = bootstrap_independent_gap(left, right, n_boot=100, seed=0)
+    assert math.isnan(default.point)
+
+    with warnings.catch_warnings():
+        # A draw can select only the unusable unit; the next test is about that.
+        warnings.simplefilter("ignore", RuntimeWarning)
+        skipping = bootstrap_independent_gap(
+            left, right, reduce=lambda u: float(np.nanmean(u)), n_boot=100, seed=0,
+        )
+    assert skipping.point == pytest.approx(1.0)
+
+
+def test_a_resample_that_is_entirely_missing_is_dropped_not_averaged_in():
+    """With nanmean, a draw can select only unusable units.
+
+    numpy returns nan there and warns; the resample has to be dropped, not fed
+    into the percentiles. Four units with one unusable makes it happen often
+    enough to observe -- at realistic sizes it is rare, which is exactly why it
+    would go unnoticed if it were handled wrongly.
+    """
+    left = [1.0, float("nan"), 1.0, 1.0]
+    right = [0.0, 0.0, float("nan"), 0.0]
+
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", RuntimeWarning)  # "Mean of empty slice"
+        iv = bootstrap_independent_gap(
+            left, right, reduce=lambda u: float(np.nanmean(u)),
+            n_boot=400, seed=0,
+        )
+
+    assert iv.n_valid_boot < 400          # some draws were dropped
+    assert iv.n_valid_boot > 300          # but the interval still rests on most
+    assert not math.isnan(iv.ci_low) and not math.isnan(iv.ci_high)
+
+
+def test_an_empty_side_is_not_estimated():
+    assert bootstrap_independent_gap([], [1.0, 2.0]).verdict() == NOT_ESTIMATED
+    assert bootstrap_independent_gap([1.0], []).verdict() == NOT_ESTIMATED

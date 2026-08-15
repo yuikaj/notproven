@@ -4,7 +4,7 @@ PYTHON39 ?= .venv39/bin/python
 .PHONY: help install install-39 test test-matrix simulate
 
 help:
-	@echo "evalkit"
+	@echo "notproven"
 	@echo ""
 	@echo "  make install      editable install with dev extras (3.13)"
 	@echo "  make install-39   the same on 3.9, the floor of the support range"

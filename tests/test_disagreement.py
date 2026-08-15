@@ -8,7 +8,7 @@ import math
 
 import pytest
 
-from evalkit.disagreement import (
+from notproven.disagreement import (
     Rate,
     between_rate,
     between_rate_across,

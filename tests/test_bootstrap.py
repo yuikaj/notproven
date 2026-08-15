@@ -7,7 +7,7 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from evalkit import (
+from notproven import (
     NOT_ESTIMATED,
     REDRAW,
     SKIP,

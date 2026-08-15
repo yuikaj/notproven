@@ -121,7 +121,7 @@ effect is 2.66, which means a naive interval in that project would be **61% as
 wide** as the correct one — and by table A, would cover well under 70% of the
 time while claiming 95%.
 
-That is the argument for `evalkit.bootstrap` in one line: on this kind of data,
+That is the argument for `notproven.bootstrap` in one line: on this kind of data,
 resampling the wrong thing does not cost a little precision at the margin. It
 cuts the interval by nearly 40% in the direction that makes results look
 publishable.
@@ -133,7 +133,7 @@ Reproduce with `python simulations/observed_icc.py`.
 Resample the thing that is independent, and be explicit about what that is.
 
 ```python
-from evalkit import bootstrap_mean
+from notproven import bootstrap_mean
 
 # One record per question. The repeats inside a question stay together.
 records = [{"item_id": q, "correct": [1, 0, 1]}, ...]
@@ -144,7 +144,7 @@ For a statistic that is not a mean — a kappa, a concordance index — the same
 rule applies to whatever the clusters are:
 
 ```python
-from evalkit import bootstrap
+from notproven import bootstrap
 
 iv = bootstrap(annotation_units, lambda sample: cohen_kappa(sample))
 ```

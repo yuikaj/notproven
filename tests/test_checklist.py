@@ -9,7 +9,7 @@ from typing import Optional
 
 import pytest
 
-from evalkit.checklist import (
+from notproven.checklist import (
     FLAG,
     NOT_ASSESSABLE,
     PASS,

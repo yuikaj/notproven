@@ -1,6 +1,6 @@
 """What resampling the wrong thing actually costs, measured.
 
-The claim under test is the one `evalkit.bootstrap` is built around: when
+The claim under test is the one `notproven.bootstrap` is built around: when
 several observations share a source, resampling the observations instead of the
 sources produces an interval that is too narrow. That is easy to assert and easy
 to nod along to. This measures it.

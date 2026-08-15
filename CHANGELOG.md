@@ -90,7 +90,7 @@ accuracies to chance, so `crosses_zero` on one of those intervals would have
 read "the accuracy might be zero" while actually testing 0.5. An accessor whose
 name contradicts its argument is worse than not having it.
 
-**`evalkit` is not declared in `rag-evidence`'s `pyproject.toml`.**
+**`notproven` is not declared in `rag-evidence`'s `pyproject.toml`.**
 The name on PyPI belongs to an unrelated project, so declaring the dependency
 would make a clean `pip install` pull down a stranger's package and fail later
 with a confusing import error. It is installed from the sibling checkout via the
@@ -123,7 +123,7 @@ fewer draws than the report claims.
 
 Getting there needed one care point. The original redraws on
 `event[idx].sum() == 0`, checked *before* computing concordance, while
-`evalkit` redraws when the statistic comes back undefined. The supplied
+`notproven` redraws when the statistic comes back undefined. The supplied
 statistic therefore tests that same condition itself and returns `nan`, so the
 redraw fires on identical draws; leaving it to `lifelines` to raise would have
 been a different condition and a different resampling stream.

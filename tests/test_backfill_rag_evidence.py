@@ -1,4 +1,4 @@
-"""Every published rag-evidence interval, recomputed with evalkit.
+"""Every published rag-evidence interval, recomputed with notproven.
 
 This is the acceptance test the package is actually judged by. A library
 extracted from three call sites is only correct if those call sites still
@@ -22,7 +22,7 @@ from pathlib import Path
 
 import pytest
 
-from evalkit import bootstrap_mean, bootstrap_paired_gap
+from notproven import bootstrap_mean, bootstrap_paired_gap
 
 ROOT = Path(os.environ.get("EVALKIT_SIBLINGS", Path(__file__).resolve().parents[2]))
 REPORTS = ROOT / "rag-evidence" / "reports"

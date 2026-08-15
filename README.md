@@ -1,6 +1,12 @@
-# evalkit
+# notproven
 
 Evaluation groundwork extracted from three projects that each wrote it once.
+
+Named for the third verdict a Scottish jury can return. Every module here has
+one — an interval that could not be estimated, a checklist item with no evidence
+behind it, a run whose cost is gone, a figure that traces to no result file.
+None of them is a negative result, and none of them is allowed to arrive looking
+like one.
 
 `judge-audit`, `rag-evidence` and `prognostic-optimism` were built separately,
 for different domains, months apart. Each of them independently needed a
@@ -9,9 +15,14 @@ interval permits you to claim, and a record of spend that survives a cached
 re-run. None of them knew about the others. That is the argument for this
 package: the need was discovered three times before it was factored out once.
 
-**Status: early.** The bootstrap layer is done and tested, and verified against
-published results from two of the three projects. The remaining pieces are
-listed below. Treat the interface as unstable until all three are back-filled.
+**Status.** All six pieces the survey identified are extracted, and all three
+source projects have been moved onto them. 358 published values reproduce
+exactly, plus two of `prognostic-optimism`'s report files byte-for-byte. The API
+has stopped moving, which is what the distribution name was waiting on.
+
+Fourteen bootstrap call sites in the source projects still carry their own copy.
+They are mechanical duplicates of sites already migrated, not unsupported
+shapes.
 
 ## Does it reproduce?
 
@@ -134,7 +145,7 @@ refuse to let missing evidence pass as a negative result.
 ## Usage
 
 ```python
-from evalkit import bootstrap, bootstrap_mean, bootstrap_paired_gap
+from notproven import bootstrap, bootstrap_mean, bootstrap_paired_gap
 
 # One record per question; the repeats inside a question are correlated.
 records = [{"item_id": q, "correct": [1, 0, 1]}, ...]
@@ -356,9 +367,23 @@ discover it later.
 
 ## Naming
 
-`evalkit` is taken on PyPI. The distribution name is deliberately unsettled
-until the back-fill is done, because a name chosen before the API stops moving
-is a name chosen for the wrong thing.
+A Scottish jury can return three verdicts: guilty, not guilty, and **not
+proven** — the last meaning the case was not made, which is not the same as
+finding for the defence. That distinction is the one thing this package is
+opinionated about, and it turns up in every module:
+
+| | proven against | proven for | not proven |
+|---|---|---|---|
+| `Interval` | `excludes` | `crosses` | `not estimated` |
+| `Checklist` | `flag` | `pass` | `not assessable` |
+| `ledger` | — | `measured` / `estimated` | `unrecoverable` |
+| `provenance` | untraceable figure | traced | — |
+
+The working name through development was `evalkit`, which is taken on PyPI
+anyway. The real reason for waiting was different: a name chosen before the API
+stops moving is a name chosen for the wrong thing. It was settled after the last
+of the three projects was back-filled and every published number still
+reproduced.
 
 ## License
 

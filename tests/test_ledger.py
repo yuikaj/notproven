@@ -8,7 +8,7 @@ import json
 
 import pytest
 
-from evalkit import ledger
+from notproven import ledger
 
 
 def test_a_cached_rerun_appends_instead_of_overwriting(tmp_path):

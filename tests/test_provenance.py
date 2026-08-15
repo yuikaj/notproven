@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import json
 
-from evalkit import provenance
+from notproven import provenance
 
 
 def write(tmp_path, name: str, obj) -> str:

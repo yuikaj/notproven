@@ -25,7 +25,7 @@ So the verdict here has three states, not two:
     not estimated    there was not enough usable resampling to say
 
 which is deliberately the same shape as the checklist verdicts in
-:mod:`evalkit.checklist` -- pass, flag, not assessable. Both refuse to let
+:mod:`notproven.checklist` -- pass, flag, not assessable. Both refuse to let
 missing evidence pass as a negative result. That refusal is the one opinion this
 package actually holds.
 """

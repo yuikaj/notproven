@@ -20,7 +20,7 @@ in how the observations are grouped:
 
 In all four, *within* a group is the floor and *between* groups is the floor
 plus whatever the manipulation did. Subtract and the difference is the effect,
-which is what :func:`evalkit.bootstrap_difference` puts an interval around.
+which is what :func:`notproven.bootstrap_difference` puts an interval around.
 
 **Unparseable answers are dropped, not counted as disagreements.** A reply that
 failed to parse is a measurement failure, not a changed opinion, and counting it

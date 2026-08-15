@@ -9,7 +9,7 @@ import math
 
 import pytest
 
-from evalkit import CROSSES, EXCLUDES, NOT_ESTIMATED, Interval, compare
+from notproven import CROSSES, EXCLUDES, NOT_ESTIMATED, Interval, compare
 
 
 def make(low, high, point=None, **kw):

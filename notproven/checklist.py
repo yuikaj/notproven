@@ -20,7 +20,7 @@ Three verdicts, and the third one is the reason this exists:
 not measure this" as "this is fine" is worse than no checklist, because it
 launders the omission into a tick. This one names the gap instead.
 
-That is the same rule :mod:`evalkit.interval` applies to an interval that could
+That is the same rule :mod:`notproven.interval` applies to an interval that could
 not be estimated, and for the same reason: absence of evidence arriving as a
 passing result is the failure both modules exist to prevent. Here it is a
 verdict of ``not assessable``; there it is ``verdict() == NOT_ESTIMATED`` and an

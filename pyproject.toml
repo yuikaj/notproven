@@ -3,11 +3,14 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-# NOTE: `evalkit` is taken on PyPI. The distribution name is deliberately not
-# settled yet -- it gets chosen once the three consuming projects have been
-# back-filled and the API has stopped moving, because a name pinned before the
-# API stabilises is a name pinned to the wrong thing.
-name = "evalkit"
+# Named for the third verdict a Scottish jury can return. Every module here has
+# one: an interval that could not be estimated, a checklist item with no
+# evidence behind it, a run whose cost is gone. None of them is a negative
+# result and none of them is allowed to arrive looking like one.
+#
+# Settled only after all three consuming projects were back-filled and the API
+# stopped moving. `evalkit`, the working name, is taken on PyPI anyway.
+name = "notproven"
 version = "0.1.0.dev0"
 description = "Clustered bootstrap intervals and evaluation hygiene, extracted from three projects that each wrote it once"
 readme = "README.md"
@@ -36,7 +39,7 @@ dependencies = [
 dev = ["pytest>=7.4"]
 
 [tool.setuptools.packages.find]
-include = ["evalkit*"]
+include = ["notproven*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

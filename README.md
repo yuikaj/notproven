@@ -77,6 +77,30 @@ confidence level that cannot be recovered from a result is a number nobody can
 check. It is the reason the `Interval` type below carries its level, its
 reference and its verdict rather than leaving each caller to re-derive them.
 
+## How much does resampling the wrong thing actually cost?
+
+Enough that it is worth measuring rather than asserting.
+[docs/why-clustered-bootstrap.md](docs/why-clustered-bootstrap.md) runs the
+coverage simulation: build data whose true value is known, draw a nominal 95%
+interval, count how often it contains the truth.
+
+At an intraclass correlation of 0.8, resampling answers instead of items covers
+**0.657** of the time while printing "95% CI" — a 34% false positive rate. More
+data does not help: the naive interval sits at 0.752 with fifty items and 0.742
+with four hundred, so it stays equally wrong about a steadily more precise
+estimate. And the shortfall matches the design effect `1 + (k-1)·ICC` to the
+third decimal across four configurations, which is what rules out a quirk of the
+generator.
+
+The dial is chosen; the data is not. Estimated from `rag-evidence`'s published
+per-question records, the ICC across nine conditions runs **0.767 to 0.904**,
+median 0.829 — every one at or above the worst row in that table. A naive
+interval there would be 61% as wide as the correct one.
+
+Both simulations are reproducible in about four minutes with numpy and nothing
+else (`make simulate`), and the write-up's figures are held to the package's own
+provenance check.
+
 ## The one opinion this package holds
 
 An interval answers a yes/no question, so the obvious API is a boolean. That

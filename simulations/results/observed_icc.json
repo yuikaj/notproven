@@ -1,0 +1,76 @@
+{
+  "note": "ICC of repeated answers to the same item, from published records",
+  "rag_evidence": {
+    "01_anchors:oracle": {
+      "icc": 0.828601108033241,
+      "n_items": 100,
+      "mean_replicates": 3.0,
+      "mean_rate": 0.9266666666666667,
+      "design_effect": 2.657202216066482
+    },
+    "01_anchors:empty": {
+      "icc": 0.798858359133127,
+      "n_items": 100,
+      "mean_replicates": 3.0,
+      "mean_rate": 0.5666666666666667,
+      "design_effect": 2.5977167182662537
+    },
+    "02_curve:retrieved": {
+      "icc": 0.9043940125543216,
+      "n_items": 100,
+      "mean_replicates": 3.0,
+      "mean_rate": 0.69,
+      "design_effect": 2.808788025108643
+    },
+    "02_curve:diluted": {
+      "icc": 0.8027888446215139,
+      "n_items": 100,
+      "mean_replicates": 3.0,
+      "mean_rate": 0.8933333333333333,
+      "design_effect": 2.605577689243028
+    },
+    "02_curve:counter": {
+      "icc": 0.7892541787494705,
+      "n_items": 99,
+      "mean_replicates": 3.0,
+      "mean_rate": 0.5353535353535354,
+      "design_effect": 2.578508357498941
+    },
+    "02_curve:counter_only": {
+      "icc": 0.8687165093136004,
+      "n_items": 99,
+      "mean_replicates": 3.0,
+      "mean_rate": 0.14478114478114476,
+      "design_effect": 2.737433018627201
+    },
+    "03_paraphrase:retrieved_paraphrased": {
+      "icc": 0.8345738869161431,
+      "n_items": 96,
+      "mean_replicates": 3.0,
+      "mean_rate": 0.5347222222222222,
+      "design_effect": 2.669147773832286
+    },
+    "04_retrievers:retrieved_paraphrased_bm25": {
+      "icc": 0.7668668315083009,
+      "n_items": 96,
+      "mean_replicates": 3.0,
+      "mean_rate": 0.6284722222222222,
+      "design_effect": 2.533733663016602
+    },
+    "04_retrievers:retrieved_paraphrased_dense": {
+      "icc": 0.8697684079343649,
+      "n_items": 96,
+      "mean_replicates": 3.0,
+      "mean_rate": 0.71875,
+      "design_effect": 2.73953681586873
+    }
+  },
+  "summary": {
+    "n_conditions": 9,
+    "min_icc": 0.7668668315083009,
+    "median_icc": 0.828601108033241,
+    "max_icc": 0.9043940125543216,
+    "median_design_effect": 2.657202216066482,
+    "naive_width_share": 0.6134620435820131
+  }
+}

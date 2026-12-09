@@ -7,6 +7,15 @@ First extraction. Nothing here is released; the distribution name is not settled
 
 ### Added
 
+- `calibration` — expected calibration error, a summary (accuracy, mean
+  confidence, overconfidence, ECE), a reliability table, a confidence-filtering
+  curve, and `bootstrap_overconfidence()` returning an `Interval`. Extracted
+  from `judge-audit` and `rag-evidence`, which carried identical copies; both
+  now wrap it and their output is unchanged bit for bit. Results are always
+  probabilities; inputs stored as percentages pass `scale=100`, and default
+  bins/thresholds follow `scale`. numpy only: the tables are lists of dicts.
+  Additive — no existing name changed, so `scrna-agent`'s imports are
+  unaffected.
 - `bootstrap()` — percentile interval for an arbitrary statistic under
   resampling of clusters. The general form: `bootstrap_mean`,
   `bootstrap_paired_gap` and `bootstrap_difference` are closures over it.

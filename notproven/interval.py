@@ -1,10 +1,11 @@
 """A point estimate, its interval, and what you are allowed to claim from it.
 
 Three projects wrote this dataclass three times and none of them agreed on the
-field names: the point estimate arrived as ``point``, ``mean``, ``kappa_gap``,
-``excess``, ``overconfidence`` and ``share`` depending on the file. Four of the
-thirteen call sites hard-coded the 2.5 and 97.5 percentiles, so the confidence
-level was not recoverable from the result at all. Reconciling that is most of
+field names: across the twenty-two call sites the point estimate arrived under at
+least eleven names -- ``point``, ``mean``, ``kappa_gap``, ``excess``, ``share``
+and more, listed in the README. Several hard-coded the 2.5 and 97.5
+percentiles, so the confidence level was not recoverable from the result at
+all. Reconciling that is most of
 why this package exists.
 
 The part that is not cosmetic is the verdict.

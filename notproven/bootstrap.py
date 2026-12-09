@@ -7,8 +7,9 @@ they are not independent. Resampling the measurements treats them as separate
 evidence and shrinks the interval, reliably enough to turn a null result
 significant. Resampling the *clusters* keeps the correlated block together.
 
-Thirteen call sites across five projects each wrote some version of this. They
-diverged on two things that matter.
+Twenty-two call sites across five projects each wrote some version of this
+(the README's survey says how that was counted). They diverged on two things
+that matter.
 
 **What gets recomputed.** The mean-shaped call sites recompute a mean, so their
 implementations inline it. But ``judge-audit`` recomputes Cohen's kappa on every

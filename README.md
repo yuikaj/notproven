@@ -66,6 +66,7 @@ new code:
 | Noise-floor measurement | 3 times, three shapes | `judge-audit` ×2, `rag-evidence` |
 | Number provenance audit | once | `rag-evidence` |
 | Self-filling checklist | once | `prognostic-optimism` |
+| Calibration (ECE, overconfidence) | twice, identical | `judge-audit`, `rag-evidence` |
 
 They returned the point estimate under at least eleven different field names —
 `point`, `mean`, `kappa_gap`, `excess`, `excess_from_order`, `share`, `shift`,
@@ -148,8 +149,9 @@ iv.excludes_reference   # ValueError: not a null result; the statistic was
                         # undefined on the resampled data
 ```
 
-This is deliberately the same shape as the checklist verdicts still to be
-extracted from `prognostic-optimism` — pass, flag, **not assessable**. Both
+This is deliberately the same shape as the checklist verdicts in
+`notproven.checklist`, extracted from `prognostic-optimism` — pass, flag,
+**not assessable**. Both
 refuse to let missing evidence pass as a negative result.
 
 ## Usage
@@ -368,6 +370,7 @@ In the order the survey ranks them, by duplication rather than by elegance:
 - [x] Effect-size reporting across a set of conditions (`Interval`, `compare`)
 - [x] Number provenance audit
 - [x] Self-filling checklist engine
+- [x] Calibration: ECE, reliability table, filtering curve, overconfidence interval
 
 Then the part that matters more than any of them: back-filling all three
 projects and confirming every published number reproduces to the last digit.

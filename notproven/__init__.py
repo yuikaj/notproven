@@ -4,9 +4,11 @@ The package exists because ``judge-audit``, ``rag-evidence`` and
 ``prognostic-optimism`` independently needed the same things -- a bootstrap that
 resamples clusters, a rule for what an interval permits you to claim, a spend
 record that survives a cached re-run -- and independently wrote them slightly
-differently. Thirteen bootstrap implementations across five repositories,
-returning the point estimate under six different field names, four of them with
-the percentiles hard-coded so the confidence level was not recoverable.
+differently. Twenty-two bootstrap call sites across five repositories,
+returning the point estimate under at least eleven different field names,
+several with the percentiles hard-coded so the confidence level was not
+recoverable. (A first count by grep found thirteen; the README explains why
+that undercounted.)
 
 That divergence is the argument for the package and also its main risk: a
 library extracted from three call sites can drift into a library for imaginary

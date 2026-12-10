@@ -156,6 +156,9 @@ refuse to let missing evidence pass as a negative result.
 
 ## Usage
 
+Not on PyPI yet. Install from a checkout with `pip install -e .`; the full
+reference is [docs/api.md](docs/api.md), generated from the code.
+
 ```python
 from notproven import bootstrap, bootstrap_mean, bootstrap_paired_gap
 
@@ -380,8 +383,8 @@ A disagreement there is a bug found, not a number to quietly align.
 
 Python 3.9 through 3.13. The floor is not a guess — `prognostic-optimism` runs
 on 3.9 while the other two run on 3.13, and both interpreters are installed
-locally, so `make test-matrix` verifies both ends rather than trusting CI to
-discover it later.
+locally, so `make test-matrix` verifies both ends before a push, and CI runs
+every version in between.
 
 ## Naming
 

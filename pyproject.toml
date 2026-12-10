@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -11,24 +11,26 @@ build-backend = "setuptools.build_meta"
 # Settled only after all three consuming projects were back-filled and the API
 # stopped moving. `evalkit`, the working name, is taken on PyPI anyway.
 name = "notproven"
-version = "0.1.0.dev0"
+version = "0.1.0"
 description = "Clustered bootstrap intervals and evaluation hygiene, extracted from three projects that each wrote it once"
 readme = "README.md"
 # 3.9 is not a guess: prognostic-optimism, one of the three back-fill targets,
 # runs on 3.9 while the other two run on 3.13. Both ends are installed locally,
 # so the support matrix is testable rather than aspirational.
 requires-python = ">=3.9"
-license = { text = "MIT" }
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [{ name = "Wei (Violet) Jiang" }]
 keywords = ["bootstrap", "confidence-interval", "evaluation", "statistics", "llm-evaluation"]
 classifiers = [
     "Intended Audience :: Science/Research",
-    "License :: OSI Approved :: MIT License",
     "Programming Language :: Python :: 3.9",
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
+    "Typing :: Typed",
+    "Development Status :: 3 - Alpha",
     "Topic :: Scientific/Engineering :: Artificial Intelligence",
 ]
 dependencies = [
@@ -36,13 +38,24 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=7.4"]
+dev = ["pytest>=7.4", "pytest-cov>=4", "mypy>=1.8", "build>=1", "twine>=5"]
 
 [tool.setuptools.packages.find]
 include = ["notproven*"]
+
+# Ships the PEP 561 marker: the annotations are checked by mypy in CI, so a
+# downstream type checker may rely on them.
+[tool.setuptools.package-data]
+notproven = ["py.typed"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 markers = [
     "backfill: recomputes a sibling project's published numbers; needs it checked out",
 ]
+
+[tool.coverage.run]
+source = ["notproven"]
+
+[tool.mypy]
+ignore_missing_imports = true

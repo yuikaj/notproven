@@ -38,7 +38,7 @@ exhausting the cap counts as a degenerate resample.
 from __future__ import annotations
 
 import math
-from typing import Callable, Iterable, Optional, Sequence, Tuple
+from typing import Callable, Iterable, Optional, Sequence, Tuple, Type
 
 import numpy as np
 
@@ -69,7 +69,7 @@ def bootstrap(
     on_degenerate: str = SKIP,
     max_redraws: int = 20,
     obs_count: Optional[Callable] = None,
-    degenerate_errors: Tuple[type, ...] = (),
+    degenerate_errors: Tuple[Type[BaseException], ...] = (),
     rng: Optional["np.random.Generator"] = None,
 ) -> Interval:
     """Percentile interval for ``statistic`` under resampling of ``units``.
@@ -302,7 +302,7 @@ def bootstrap_independent_gap(
     if kw:
         raise TypeError(f"unexpected arguments: {sorted(kw)}")
 
-    def gap(l_rows: list, r_rows: list) -> Optional[float]:
+    def gap(l_rows: Sequence[int], r_rows: Sequence[int]) -> Optional[float]:
         return _finite(
             summarise([left[i] for i in l_rows]) - summarise([right[i] for i in r_rows])
         )

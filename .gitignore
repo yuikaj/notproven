@@ -13,3 +13,4 @@ dist/
 venv/
 .claude/settings.local.json
 .ipynb_checkpoints/
+.coverage

@@ -95,7 +95,7 @@ def record(
     entry = {
         "experiment": experiment,
         "model": model,
-        "cost_usd": None if unrecoverable else round(float(cost_usd), 4),
+        "cost_usd": None if unrecoverable or cost_usd is None else round(float(cost_usd), 4),
         "n_calls": int(n_calls),
         "n_cached": int(n_cached),
         "n_fresh": int(n_calls) - int(n_cached),
@@ -206,7 +206,7 @@ def by_experiment(path: PathLike) -> dict:
     knows what it cost.
     """
     rows = read(path)
-    names: List[str] = []
+    names: List[Optional[str]] = []
     for r in rows:
         name = r.get("experiment")
         if name not in names:

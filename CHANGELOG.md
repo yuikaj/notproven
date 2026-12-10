@@ -1,9 +1,38 @@
 # Changelog
 
-## Unreleased (0.1.0.dev0)
+## 0.1.0 (prepared, not yet published)
 
-First extraction. Nothing here is released; the distribution name is not settled
-(see README).
+First extraction. The distribution name is settled as `notproven` (free on PyPI
+and TestPyPI as of 2026-12-09); nothing has been uploaded yet.
+
+### Release preparation
+
+No runtime behaviour changed. Everything below is packaging, typing, tests or
+documentation.
+
+- Ships `py.typed`. mypy passes over the package, and CI runs it, so the marker
+  is a promise that is checked. Making it pass meant five annotation fixes:
+  `degenerate_errors` is now typed `Tuple[Type[BaseException], ...]` (it was
+  `Tuple[type, ...]`, which admitted non-exceptions the `except` clause would
+  reject at runtime anyway); two internal helpers and two locals in `ledger`
+  were annotated to match what they already received.
+- `docs/api.md`, generated from signatures and docstrings by
+  `scripts/api_docs.py`. A test fails when the code changes and the reference
+  was not regenerated.
+- CI (GitHub Actions): the suite on Python 3.9 through 3.13, then mypy, a build
+  and `twine check --strict`. The back-fill tests skip there, as they need the
+  sibling projects checked out.
+- Edge-case tests found by coverage (`tests/test_edges.py`): non-finite values,
+  units as objects, a misspelt keyword, empty inputs, blank ledger lines. Line
+  coverage is 99%; the two lines left need a resample that is degenerate on
+  every draw.
+- Packaging: SPDX `license = "MIT"` with `license-files`, replacing the
+  table form and the licence classifier that setuptools deprecates; build
+  requirement raised to `setuptools>=77` accordingly. `Typing :: Typed` and
+  `Development Status :: 3 - Alpha` classifiers. The `dev` extra adds
+  `pytest-cov`, `mypy`, `build` and `twine`.
+- `make coverage`, `make typecheck`, `make docs`, `make dist`. `make dist` builds
+  and checks; uploading stays a separate, deliberate step.
 
 ### Added
 

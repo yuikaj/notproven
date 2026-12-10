@@ -18,7 +18,7 @@ jobs:
       - uses: actions/checkout@v5
       # uv rather than setup-python: the current ubuntu-latest image has no
       # setup-python build of 3.9, and uv's standalone builds still cover it.
-      - uses: astral-sh/setup-uv@v10
+      - uses: astral-sh/setup-uv@v10.4.2
       - run: uv venv --python ${{ matrix.python }} .venv
       - run: uv pip install --python .venv/bin/python -e ".[dev]"
       # The back-fill tests recompute sibling projects' published numbers and
